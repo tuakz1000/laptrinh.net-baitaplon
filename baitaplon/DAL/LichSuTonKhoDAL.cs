@@ -8,6 +8,28 @@ namespace baitaplon.DAL
 {
     public class LichSuTonKhoDAL
     {
+        /// <summary>
+        /// Ngày phát sinh lịch sử tồn kho đầu tiên
+        /// </summary>
+        public DateTime? GetNgayTaoDauTien()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                "SELECT MIN(NgayTao) FROM LichSuTonKho WHERE NgayTao IS NOT NULL");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
+        /// <summary>
+        /// Ngày phát sinh lịch sử tồn kho gần nhất
+        /// </summary>
+        public DateTime? GetNgayTaoCuoiCung()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                "SELECT MAX(NgayTao) FROM LichSuTonKho WHERE NgayTao IS NOT NULL");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
         public List<LichSuTonKho> GetBySanPham(int maSP)
         {
             string query = @"SELECT ls.*, sp.MaSPCode, sp.TenSP, nv.HoTen AS TenNguoiThucHien

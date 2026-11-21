@@ -451,6 +451,28 @@ namespace baitaplon.DAL
             return Convert.ToInt32(result);
         }
 
+        /// <summary>
+        /// Ngày nhập đầu tiên có trong cơ sở dữ liệu (để mặc định cho bộ lọc ngày)
+        /// </summary>
+        public DateTime? GetNgayNhapDauTien()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                "SELECT MIN(NgayNhap) FROM PhieuNhap WHERE NgayNhap IS NOT NULL");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
+        /// <summary>
+        /// Ngày nhập gần nhất có trong cơ sở dữ liệu (để mặc định cho bộ lọc ngày)
+        /// </summary>
+        public DateTime? GetNgayNhapCuoiCung()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                "SELECT MAX(NgayNhap) FROM PhieuNhap WHERE NgayNhap IS NOT NULL");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
         public DataTable GetThongKeNhapTheoThang(int nam)
         {
             string query = @"SELECT MONTH(NgayNhap) AS Thang, SUM(TongTien) AS TongGiaTri, COUNT(*) AS SoPhieu

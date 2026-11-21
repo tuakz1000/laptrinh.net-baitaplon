@@ -36,6 +36,8 @@
             this.lblUserName = new System.Windows.Forms.Label();
             this.lblUserIcon = new System.Windows.Forms.Label();
             this.pnlMenuContainer = new System.Windows.Forms.Panel();
+            this.pnlMenuNhatKy = new System.Windows.Forms.Panel();
+            this.lblMenuNhatKy = new System.Windows.Forms.Label();
             this.pnlMenuTaiKhoan = new System.Windows.Forms.Panel();
             this.lblMenuTaiKhoan = new System.Windows.Forms.Label();
             this.pnlMenuNhanVien = new System.Windows.Forms.Panel();
@@ -71,6 +73,7 @@
             this.pnlSidebar.SuspendLayout();
             this.pnlUserInfo.SuspendLayout();
             this.pnlMenuContainer.SuspendLayout();
+            this.pnlMenuNhatKy.SuspendLayout();
             this.pnlMenuTaiKhoan.SuspendLayout();
             this.pnlMenuNhanVien.SuspendLayout();
             this.pnlMenuBaoCao.SuspendLayout();
@@ -164,6 +167,7 @@
             // pnlMenuContainer
             // 
             this.pnlMenuContainer.AutoScroll = true;
+            this.pnlMenuContainer.Controls.Add(this.pnlMenuNhatKy);
             this.pnlMenuContainer.Controls.Add(this.pnlMenuTaiKhoan);
             this.pnlMenuContainer.Controls.Add(this.pnlMenuNhanVien);
             this.pnlMenuContainer.Controls.Add(this.pnlMenuBaoCao);
@@ -181,9 +185,33 @@
             this.pnlMenuContainer.Name = "pnlMenuContainer";
             this.pnlMenuContainer.Size = new System.Drawing.Size(230, 651);
             this.pnlMenuContainer.TabIndex = 1;
-            // 
+            //
+            // pnlMenuNhatKy
+            //
+            this.pnlMenuNhatKy.Controls.Add(this.lblMenuNhatKy);
+            this.pnlMenuNhatKy.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.pnlMenuNhatKy.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlMenuNhatKy.Location = new System.Drawing.Point(0, 540);
+            this.pnlMenuNhatKy.Name = "pnlMenuNhatKy";
+            this.pnlMenuNhatKy.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
+            this.pnlMenuNhatKy.Size = new System.Drawing.Size(230, 45);
+            this.pnlMenuNhatKy.TabIndex = 12;
+            this.pnlMenuNhatKy.Tag = "nhatky";
+            //
+            // lblMenuNhatKy
+            //
+            this.lblMenuNhatKy.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblMenuNhatKy.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblMenuNhatKy.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(200)))), ((int)(((byte)(200)))));
+            this.lblMenuNhatKy.Location = new System.Drawing.Point(20, 0);
+            this.lblMenuNhatKy.Name = "lblMenuNhatKy";
+            this.lblMenuNhatKy.Size = new System.Drawing.Size(210, 45);
+            this.lblMenuNhatKy.TabIndex = 0;
+            this.lblMenuNhatKy.Text = "📜  Nhật ký";
+            this.lblMenuNhatKy.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
             // pnlMenuTaiKhoan
-            // 
+            //
             this.pnlMenuTaiKhoan.Controls.Add(this.lblMenuTaiKhoan);
             this.pnlMenuTaiKhoan.Cursor = System.Windows.Forms.Cursors.Hand;
             this.pnlMenuTaiKhoan.Dock = System.Windows.Forms.DockStyle.Top;
@@ -574,6 +602,7 @@
             this.pnlUserInfo.ResumeLayout(false);
             this.pnlUserInfo.PerformLayout();
             this.pnlMenuContainer.ResumeLayout(false);
+            this.pnlMenuNhatKy.ResumeLayout(false);
             this.pnlMenuTaiKhoan.ResumeLayout(false);
             this.pnlMenuNhanVien.ResumeLayout(false);
             this.pnlMenuBaoCao.ResumeLayout(false);
@@ -628,6 +657,8 @@
         private System.Windows.Forms.Label lblMenuNhanVien;
         private System.Windows.Forms.Panel pnlMenuTaiKhoan;
         private System.Windows.Forms.Label lblMenuTaiKhoan;
+        private System.Windows.Forms.Panel pnlMenuNhatKy;
+        private System.Windows.Forms.Label lblMenuNhatKy;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblPageTitle;
         private System.Windows.Forms.Label lblHeaderUser;

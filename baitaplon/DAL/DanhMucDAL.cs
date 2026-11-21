@@ -9,7 +9,7 @@ namespace baitaplon.DAL
     /// <summary>
     /// Lớp truy cập dữ liệu cho Danh mục sản phẩm
     /// </summary>
-    public class DanhMucDAL
+    public class DanhMucDAL : BaseRepository, IRepository<DanhMuc>
     {
         /// <summary>
         /// Lấy tất cả danh mục
@@ -152,6 +152,14 @@ namespace baitaplon.DAL
             {
                 throw new Exception("Lỗi khi cập nhật trạng thái danh mục: " + ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        /// Xóa mềm = ẩn danh mục (hiện thực IRepository.Delete).
+        /// </summary>
+        public bool Delete(int maDanhMuc)
+        {
+            return UpdateTrangThai(maDanhMuc, 0);
         }
 
         /// <summary>

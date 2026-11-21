@@ -114,12 +114,12 @@ namespace baitaplon.GUI
                 if (_isEdit)
                 {
                     sp.MaSP = _maSP;
-                    _bus.CapNhatSanPham(sp);
+                    AppLogger.Do("Sửa sản phẩm", "Sản phẩm", sp.TenSP, () => _bus.CapNhatSanPham(sp));
                     MessageHelper.ShowSuccess("Cập nhật sản phẩm thành công!");
                 }
                 else
                 {
-                    _bus.ThemSanPham(sp);
+                    AppLogger.Do("Thêm sản phẩm", "Sản phẩm", sp.TenSP, () => _bus.ThemSanPham(sp));
                     MessageHelper.ShowSuccess("Thêm sản phẩm thành công!");
                 }
                 this.DialogResult = DialogResult.OK;

@@ -117,6 +117,8 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Compile Include="Models\IEntity.cs" />
+    <Compile Include="Models\BaseEntity.cs" />
     <Compile Include="Models\VaiTro.cs" />
     <Compile Include="Models\NhanVien.cs" />
     <Compile Include="Models\TaiKhoan.cs" />
@@ -131,6 +133,9 @@
     <Compile Include="Models\PhieuXuat.cs" />
     <Compile Include="Models\ChiTietPhieuXuat.cs" />
     <Compile Include="Models\LichSuTonKho.cs" />
+    <Compile Include="Models\NhatKyHoatDong.cs" />
+    <Compile Include="DAL\IRepository.cs" />
+    <Compile Include="DAL\BaseRepository.cs" />
     <Compile Include="DAL\DatabaseHelper.cs" />
     <Compile Include="DAL\TaiKhoanDAL.cs" />
     <Compile Include="DAL\NhanVienDAL.cs" />
@@ -144,6 +149,7 @@
     <Compile Include="DAL\LichSuTonKhoDAL.cs" />
     <Compile Include="DAL\ThongKeDAL.cs" />
     <Compile Include="DAL\VaiTroDAL.cs" />
+    <Compile Include="DAL\NhatKyHoatDongDAL.cs" />
     <Compile Include="BUS\TaiKhoanBUS.cs" />
     <Compile Include="BUS\NhanVienBUS.cs" />
     <Compile Include="BUS\DanhMucBUS.cs" />
@@ -155,7 +161,9 @@
     <Compile Include="BUS\PhieuXuatBUS.cs" />
     <Compile Include="BUS\LichSuTonKhoBUS.cs" />
     <Compile Include="BUS\ThongKeBUS.cs" />
+    <Compile Include="BUS\NhatKyHoatDongBUS.cs" />
     <Compile Include="Helpers\Helpers.cs" />
+    <Compile Include="Helpers\AppLogger.cs" />
     <Compile Include="GUI\FormDangNhap.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -251,6 +259,12 @@
     </Compile>
     <Compile Include="GUI\FormChonSanPham.Designer.cs">
       <DependentUpon>FormChonSanPham.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GUI\FormNhatKy.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\FormNhatKy.Designer.cs">
+      <DependentUpon>FormNhatKy.cs</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>

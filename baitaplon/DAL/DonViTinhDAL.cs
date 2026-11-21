@@ -9,7 +9,7 @@ namespace baitaplon.DAL
     /// <summary>
     /// Lớp truy cập dữ liệu cho Đơn vị tính
     /// </summary>
-    public class DonViTinhDAL
+    public class DonViTinhDAL : BaseRepository, IRepository<DonViTinh>
     {
         /// <summary>
         /// Lấy tất cả đơn vị tính
@@ -152,6 +152,14 @@ namespace baitaplon.DAL
             {
                 throw new Exception("Lỗi khi cập nhật trạng thái đơn vị tính: " + ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        /// Xóa mềm = ẩn đơn vị tính (hiện thực IRepository.Delete).
+        /// </summary>
+        public bool Delete(int maDVT)
+        {
+            return UpdateTrangThai(maDVT, 0);
         }
 
         /// <summary>

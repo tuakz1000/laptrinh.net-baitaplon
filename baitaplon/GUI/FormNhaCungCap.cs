@@ -11,12 +11,47 @@ namespace baitaplon.GUI
     {
         private NhaCungCapBUS _bus = new NhaCungCapBUS();
         public FormNhaCungCap() { InitializeComponent(); }
-        private void FormNhaCungCap_Load(object sender, EventArgs e) { UIHelper.StyleDataGridView(dgvData); LoadData(); }
+        private void FormNhaCungCap_Load(object sender, EventArgs e)
+        {
+            UIHelper.StyleDataGridView(dgvData);
+            // Ô tìm kiếm hiển thị chữ gợi ý -> không được coi là từ khóa
+            SetupSearchPlaceholder(txtTimKiem);
+            LoadData();
+        }
+
+        /// <summary>
+        /// Chữ gợi ý trong ô tìm kiếm: xóa khi focus, hiện lại khi trống.
+        /// </summary>
+        private void SetupSearchPlaceholder(TextBox txt)
+        {
+            txt.GotFocus += (s, ev) =>
+            {
+                if (txt.Text == PlaceholderText) { txt.Text = ""; txt.ForeColor = Color.FromArgb(33, 37, 41); }
+            };
+            txt.LostFocus += (s, ev) =>
+            {
+                if (string.IsNullOrWhiteSpace(txt.Text)) { txt.Text = PlaceholderText; txt.ForeColor = Color.Gray; }
+            };
+            if (string.IsNullOrEmpty(txt.Text))
+            {
+                txt.Text = PlaceholderText;
+                txt.ForeColor = Color.Gray;
+            }
+        }
+
+        private const string PlaceholderText = "Tìm kiếm...";
+
+        private string GetTuKhoa()
+        {
+            string kw = txtTimKiem.Text.Trim();
+            return kw == PlaceholderText ? "" : kw;
+        }
+
         private void LoadData()
         {
             try
             {
-                string kw = txtTimKiem.Text.Trim();
+                string kw = GetTuKhoa();
                 var list = string.IsNullOrEmpty(kw) ? _bus.GetAll() : _bus.Search(kw);
                 dgvData.Rows.Clear();
                 foreach (var ncc in list)
@@ -25,6 +60,7 @@ namespace baitaplon.GUI
                     dgvData.Rows[idx].Tag = ncc;
                     if (ncc.TrangThai == 0) dgvData.Rows[idx].DefaultCellStyle.ForeColor = Color.Gray;
                 }
+                lblTong.Text = "Tổng: " + list.Count;
             }
             catch (Exception ex) { MessageHelper.ShowError(ex.Message); }
         }
@@ -70,7 +106,12 @@ namespace baitaplon.GUI
             {
                 var ncc = new NhaCungCap { MaNCC = _maNCC, TenNCC = txtTen.Text.Trim(), NguoiLienHe = txtNguoiLH.Text.Trim(),
                     SoDienThoai = txtSDT.Text.Trim(), Email = txtEmail.Text.Trim(), DiaChi = txtDiaChi.Text.Trim() };
-                if (_maNCC > 0) _bus.CapNhatNhaCungCap(ncc); else _bus.ThemNhaCungCap(ncc);
+                if (_maNCC > 0)
+                    AppLogger.Do("Sửa nhà cung cấp", "Nhà cung cấp", ncc.TenNCC,
+                        () => _bus.CapNhatNhaCungCap(ncc));
+                else
+                    AppLogger.Do("Thêm nhà cung cấp", "Nhà cung cấp", ncc.TenNCC,
+                        () => _bus.ThemNhaCungCap(ncc));
                 MessageHelper.ShowSuccess(_maNCC > 0 ? "Cập nhật thành công!" : "Thêm thành công!");
                 this.DialogResult = DialogResult.OK; this.Close();
             }

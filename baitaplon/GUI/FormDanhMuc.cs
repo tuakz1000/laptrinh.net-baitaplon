@@ -40,7 +40,8 @@ namespace baitaplon.GUI
             if (string.IsNullOrWhiteSpace(ten)) return;
             try
             {
-                _bus.ThemDanhMuc(new DanhMuc { TenDanhMuc = ten });
+                AppLogger.Do("Thêm danh mục", "Danh mục", ten,
+                    () => _bus.ThemDanhMuc(new DanhMuc { TenDanhMuc = ten }));
                 MessageHelper.ShowSuccess("Thêm danh mục thành công!");
                 LoadData();
             }
@@ -57,7 +58,8 @@ namespace baitaplon.GUI
             try
             {
                 dm.TenDanhMuc = ten;
-                _bus.CapNhatDanhMuc(dm);
+                AppLogger.Do("Sửa danh mục", "Danh mục", ten,
+                    () => _bus.CapNhatDanhMuc(dm));
                 MessageHelper.ShowSuccess("Cập nhật thành công!");
                 LoadData();
             }

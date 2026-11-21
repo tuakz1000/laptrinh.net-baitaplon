@@ -153,6 +153,12 @@ namespace baitaplon.BUS
             return _thongKeDAL.GetThongKeNhapXuatTheoThang(nam);
         }
 
+        /// <summary>Tồn kho lấy từ VIEW (truy vấn trong CSDL)</summary>
+        public DataTable GetTonKhoTuView()
+        {
+            return _thongKeDAL.GetTonKhoTuView();
+        }
+
         /// <summary>
         /// Lấy top sản phẩm tồn kho nhiều nhất
         /// </summary>
@@ -215,6 +221,19 @@ namespace baitaplon.BUS
         public DataTable GetPhieuXuatGanDay(int top)
         {
             return _thongKeDAL.GetPhieuXuatGanDay(top);
+        }
+
+        /// <summary>
+        /// Ngày giao dịch đầu tiên/gần nhất có trong DB (mặc định cho bộ lọc báo cáo)
+        /// </summary>
+        public DateTime? GetNgayGiaoDichDauTien()
+        {
+            return _thongKeDAL.GetNgayGiaoDichDauTien();
+        }
+
+        public DateTime? GetNgayGiaoDichCuoiCung()
+        {
+            return _thongKeDAL.GetNgayGiaoDichCuoiCung();
         }
     }
 }

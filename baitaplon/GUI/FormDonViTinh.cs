@@ -31,7 +31,7 @@ namespace baitaplon.GUI
         {
             string ten = Microsoft.VisualBasic.Interaction.InputBox("Nhập tên đơn vị tính:", "Thêm ĐVT", "");
             if (string.IsNullOrWhiteSpace(ten)) return;
-            try { _bus.ThemDonViTinh(new DonViTinh { TenDVT = ten }); MessageHelper.ShowSuccess("Thêm thành công!"); LoadData(); }
+            try { AppLogger.Do("Thêm đơn vị tính", "Đơn vị tính", ten, () => _bus.ThemDonViTinh(new DonViTinh { TenDVT = ten })); MessageHelper.ShowSuccess("Thêm thành công!"); LoadData(); }
             catch (Exception ex) { MessageHelper.ShowError(ex.Message); }
         }
         private void btnSua_Click(object sender, EventArgs e)
@@ -41,7 +41,7 @@ namespace baitaplon.GUI
             if (dvt == null) return;
             string ten = Microsoft.VisualBasic.Interaction.InputBox("Sửa tên:", "Sửa ĐVT", dvt.TenDVT);
             if (string.IsNullOrWhiteSpace(ten)) return;
-            try { dvt.TenDVT = ten; _bus.CapNhatDonViTinh(dvt); MessageHelper.ShowSuccess("Cập nhật thành công!"); LoadData(); }
+            try { dvt.TenDVT = ten; AppLogger.Do("Sửa đơn vị tính", "Đơn vị tính", ten, () => _bus.CapNhatDonViTinh(dvt)); MessageHelper.ShowSuccess("Cập nhật thành công!"); LoadData(); }
             catch (Exception ex) { MessageHelper.ShowError(ex.Message); }
         }
         private void btnAnHien_Click(object sender, EventArgs e)

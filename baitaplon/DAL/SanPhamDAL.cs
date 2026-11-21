@@ -9,7 +9,7 @@ namespace baitaplon.DAL
     /// <summary>
     /// Lớp truy cập dữ liệu cho Sản phẩm
     /// </summary>
-    public class SanPhamDAL
+    public class SanPhamDAL : BaseRepository, IRepository<SanPham>
     {
         /// <summary>
         /// Lấy tất cả sản phẩm kèm thông tin danh mục và đơn vị tính
@@ -210,6 +210,14 @@ namespace baitaplon.DAL
             {
                 throw new Exception("Lỗi khi cập nhật trạng thái sản phẩm: " + ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        /// Xóa mềm = chuyển sang trạng thái ngừng kinh doanh (hiện thực IRepository.Delete).
+        /// </summary>
+        public bool Delete(int maSP)
+        {
+            return UpdateTrangThai(maSP, 0);
         }
 
         /// <summary>

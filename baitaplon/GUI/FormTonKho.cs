@@ -22,9 +22,23 @@ namespace baitaplon.GUI
         {
             UIHelper.StyleDataGridView(dgvTonKho);
             UIHelper.StyleDataGridView(dgvLichSu);
-            dtpTuNgay.Value = DateTime.Now.AddDays(-30);
-            dtpDenNgay.Value = DateTime.Now;
+            SetDefaultDateRange();
             LoadTonKho();
+        }
+
+        /// <summary>
+        /// Mặc định lọc lịch sử từ ngày phát sinh đầu tiên đến hôm nay.
+        /// </summary>
+        private void SetDefaultDateRange()
+        {
+            DateTime tu = _historyBUS.GetNgayTaoDauTien() ?? DateTime.Today.AddYears(-1);
+            DateTime den = _historyBUS.GetNgayTaoCuoiCung() ?? DateTime.Today;
+            if (den < DateTime.Today) den = DateTime.Today;
+            if (den < tu) den = tu;
+            if (tu < dtpTuNgay.MinDate) tu = dtpTuNgay.MinDate;
+            if (den > dtpDenNgay.MaxDate) den = dtpDenNgay.MaxDate;
+            dtpTuNgay.Value = tu;
+            dtpDenNgay.Value = den;
         }
 
         private void LoadTonKho()

@@ -28,9 +28,24 @@ namespace baitaplon.GUI
         private void FormBaoCao_Load(object sender, EventArgs e)
         {
             UIHelper.StyleDataGridView(dgvData);
-            dtpTuNgay.Value = DateTime.Now.AddDays(-30);
-            dtpDenNgay.Value = DateTime.Now;
+            SetDefaultDateRange();
             LoadBieuDo();
+            LoadBang();
+        }
+
+        /// <summary>
+        /// Mặc định lọc theo đúng khoảng thời gian có giao dịch trong DB.
+        /// </summary>
+        private void SetDefaultDateRange()
+        {
+            DateTime tu = _tkBUS.GetNgayGiaoDichDauTien() ?? DateTime.Today.AddYears(-1);
+            DateTime den = _tkBUS.GetNgayGiaoDichCuoiCung() ?? DateTime.Today;
+            if (den < DateTime.Today) den = DateTime.Today;
+            if (den < tu) den = tu;
+            if (tu < dtpTuNgay.MinDate) tu = dtpTuNgay.MinDate;
+            if (den > dtpDenNgay.MaxDate) den = dtpDenNgay.MaxDate;
+            dtpTuNgay.Value = tu;
+            dtpDenNgay.Value = den;
         }
 
         private void LoadBieuDo()
@@ -53,7 +68,7 @@ namespace baitaplon.GUI
                 sXuat.ChartType = SeriesChartType.Column;
                 sXuat.Color = Color.FromArgb(255, 152, 0);
 
-                DataTable dt = _tkBUS.GetThongKeNhapXuatTheoThang(DateTime.Now.Year);
+                DataTable dt = _tkBUS.GetThongKeNhapXuatTheoThang(GetNamBaoCao());
                 foreach (DataRow r in dt.Rows)
                 {
                     int thang = Convert.ToInt32(r["Thang"]);
@@ -68,7 +83,24 @@ namespace baitaplon.GUI
             catch (Exception ex) { MessageHelper.ShowError("Lỗi biểu đồ: " + ex.Message); }
         }
 
+        /// <summary>
+        /// Năm dùng cho báo cáo theo khoảng ngày đang chọn.
+        /// </summary>
+        private int GetNamBaoCao()
+        {
+            return dtpTuNgay.Value.Year;
+        }
+
         private void btnLoc_Click(object sender, EventArgs e)
+        {
+            LoadBieuDo();
+            LoadBang();
+        }
+
+        /// <summary>
+        /// Nạp bảng thống kê nhập/xuất theo tháng trong năm.
+        /// </summary>
+        private void LoadBang()
         {
             try
             {
@@ -78,14 +110,14 @@ namespace baitaplon.GUI
                 dgvData.Columns.Add("colNhap", "Tổng nhập");
                 dgvData.Columns.Add("colXuat", "Tổng xuất");
                 dgvData.Columns.Add("colLoiNhuan", "Chênh lệch");
-                DataTable dt = _tkBUS.GetThongKeNhapXuatTheoThang(dtpTuNgay.Value.Year);
+                DataTable dt = _tkBUS.GetThongKeNhapXuatTheoThang(GetNamBaoCao());
                 foreach (DataRow r in dt.Rows)
                 {
                     int thang = Convert.ToInt32(r["Thang"]);
                     decimal nhap = Convert.ToDecimal(r["TongNhap"]);
                     decimal xuat = Convert.ToDecimal(r["TongXuat"]);
                     decimal loiNhuan = xuat - nhap;
-                    int idx = dgvData.Rows.Add(thang, FormatHelper.FormatCurrency(nhap), FormatHelper.FormatCurrency(xuat), FormatHelper.FormatCurrency(loiNhuan));
+                    dgvData.Rows.Add(thang, FormatHelper.FormatCurrency(nhap), FormatHelper.FormatCurrency(xuat), FormatHelper.FormatCurrency(loiNhuan));
                 }
             }
             catch (Exception ex) { MessageHelper.ShowError(ex.Message); }
@@ -95,9 +127,9 @@ namespace baitaplon.GUI
         {
             try
             {
+                dgvData.Columns.Clear();
                 dgvData.Rows.Clear();
                 DataTable dt = _tkBUS.GetTopSanPhamTonKho(20);
-                dgvData.Columns.Clear();
                 dgvData.Columns.Add("colTen", "Tên SP");
                 dgvData.Columns.Add("colTon", "Tồn kho");
                 dgvData.Columns.Add("colGiaTri", "Giá trị tồn");
@@ -137,6 +169,7 @@ namespace baitaplon.GUI
                     }
                     ws.Columns().AdjustToContents();
                     wb.SaveAs(sfd.FileName);
+                    AppLogger.GhiNhatKy("Xuất Excel", "Báo cáo", sfd.FileName, "THANH_CONG", 0);
                     MessageHelper.ShowSuccess("Xuất Excel thành công!");
                 }
             }
@@ -193,6 +226,7 @@ namespace baitaplon.GUI
                         doc.Add(table);
                         doc.Close();
                     }
+                    AppLogger.GhiNhatKy("Xuất PDF", "Báo cáo", sfd.FileName, "THANH_CONG", 0);
                     MessageHelper.ShowSuccess("Xuất PDF thành công!");
                 }
             }

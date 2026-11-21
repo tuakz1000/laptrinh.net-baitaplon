@@ -432,6 +432,28 @@ namespace baitaplon.DAL
                 new MySqlParameter("@Ngay", ngay.Date)));
         }
 
+        /// <summary>
+        /// Ngày xuất đầu tiên có trong cơ sở dữ liệu (để mặc định cho bộ lọc ngày)
+        /// </summary>
+        public DateTime? GetNgayXuatDauTien()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                "SELECT MIN(NgayXuat) FROM PhieuXuat WHERE NgayXuat IS NOT NULL");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
+        /// <summary>
+        /// Ngày xuất gần nhất có trong cơ sở dữ liệu (để mặc định cho bộ lọc ngày)
+        /// </summary>
+        public DateTime? GetNgayXuatCuoiCung()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                "SELECT MAX(NgayXuat) FROM PhieuXuat WHERE NgayXuat IS NOT NULL");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
         public DataTable GetThongKeXuatTheoThang(int nam)
         {
             return DatabaseHelper.ExecuteReader(

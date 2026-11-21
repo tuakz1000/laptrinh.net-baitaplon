@@ -9,7 +9,7 @@ namespace baitaplon.DAL
     /// <summary>
     /// Lớp truy cập dữ liệu cho Nhà cung cấp
     /// </summary>
-    public class NhaCungCapDAL
+    public class NhaCungCapDAL : BaseRepository, IRepository<NhaCungCap>
     {
         /// <summary>
         /// Lấy tất cả nhà cung cấp
@@ -165,6 +165,14 @@ namespace baitaplon.DAL
             {
                 throw new Exception("Lỗi khi cập nhật trạng thái nhà cung cấp: " + ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        /// Xóa mềm = chuyển sang trạng thái ngừng hợp tác (hiện thực IRepository.Delete).
+        /// </summary>
+        public bool Delete(int maNCC)
+        {
+            return UpdateTrangThai(maNCC, 0);
         }
 
         /// <summary>

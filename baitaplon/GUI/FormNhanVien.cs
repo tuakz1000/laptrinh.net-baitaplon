@@ -117,7 +117,8 @@ namespace baitaplon.GUI
                     DiaChi = txtDiaChi.Text.Trim(),
                     ChucVu = txtChucVu.Text.Trim()
                 };
-                if (_isEdit) _bus.CapNhatNhanVien(nv); else _bus.ThemNhanVien(nv);
+                if (_isEdit) AppLogger.Do("Sửa nhân viên", "Nhân viên", nv.HoTen, () => _bus.CapNhatNhanVien(nv));
+                else AppLogger.Do("Thêm nhân viên", "Nhân viên", nv.HoTen, () => _bus.ThemNhanVien(nv));
                 MessageHelper.ShowSuccess(_isEdit ? "Cập nhật thành công!" : "Thêm thành công!");
                 this.DialogResult = DialogResult.OK; this.Close();
             }

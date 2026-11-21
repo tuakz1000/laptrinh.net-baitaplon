@@ -2,9 +2,15 @@ using System;
 
 namespace baitaplon.Models
 {
-    public class SanPham
+    /// <summary>
+    /// Sản phẩm. Kế thừa BaseEntity, hiện thực IEntity (OOP - Interface/Kế thừa).
+    /// </summary>
+    public class SanPham : BaseEntity
     {
         public int MaSP { get; set; }
+        public override int Id { get { return MaSP; } }
+        public override string DisplayName { get { return TenSP; } }
+
         public string MaSPCode { get; set; }
         public string TenSP { get; set; }
         public int? MaDanhMuc { get; set; }
@@ -15,19 +21,9 @@ namespace baitaplon.Models
         public int TonToiThieu { get; set; }
         public string HinhAnh { get; set; }
         public string MoTa { get; set; }
-        public int TrangThai { get; set; }
-        public DateTime NgayTao { get; set; }
-        public DateTime NgayCapNhat { get; set; }
 
         // Navigation properties
         public string TenDanhMuc { get; set; }
         public string TenDVT { get; set; }
-
-        public SanPham()
-        {
-            TrangThai = 1;
-            NgayTao = DateTime.Now;
-            NgayCapNhat = DateTime.Now;
-        }
     }
 }

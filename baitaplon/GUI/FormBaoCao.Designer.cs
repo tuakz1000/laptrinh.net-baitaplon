@@ -106,6 +106,8 @@ namespace baitaplon.GUI
             this.splitContainer1.Location = new System.Drawing.Point(15, 75);
             this.splitContainer1.Size = new System.Drawing.Size(970, 560);
             this.splitContainer1.SplitterDistance = 480;
+            this.splitContainer1.Panel1.Controls.Add(this.chartDoanhThu);
+            this.splitContainer1.Panel2.Controls.Add(this.dgvData);
             // chartDoanhThu
             this.chartDoanhThu.Dock = System.Windows.Forms.DockStyle.Fill;
             this.chartDoanhThu.Dock = System.Windows.Forms.DockStyle.Fill;

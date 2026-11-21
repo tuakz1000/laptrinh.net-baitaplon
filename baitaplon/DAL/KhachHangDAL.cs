@@ -9,7 +9,7 @@ namespace baitaplon.DAL
     /// <summary>
     /// Lớp truy cập dữ liệu cho Khách hàng
     /// </summary>
-    public class KhachHangDAL
+    public class KhachHangDAL : BaseRepository, IRepository<KhachHang>
     {
         /// <summary>
         /// Lấy tất cả khách hàng
@@ -162,6 +162,14 @@ namespace baitaplon.DAL
             {
                 throw new Exception("Lỗi khi cập nhật trạng thái khách hàng: " + ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        /// Xóa mềm = chuyển sang trạng thái không hoạt động (hiện thực IRepository.Delete).
+        /// </summary>
+        public bool Delete(int maKH)
+        {
+            return UpdateTrangThai(maKH, 0);
         }
 
         /// <summary>

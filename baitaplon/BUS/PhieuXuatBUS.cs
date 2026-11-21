@@ -238,5 +238,18 @@ namespace baitaplon.BUS
         {
             return _phieuXuatDAL.GetThongKeXuatTheoThang(nam);
         }
+
+        /// <summary>
+        /// Ngày xuất đầu tiên/gần nhất có trong DB (mặc định cho bộ lọc)
+        /// </summary>
+        public DateTime? GetNgayXuatDauTien()
+        {
+            return _phieuXuatDAL.GetNgayXuatDauTien();
+        }
+
+        public DateTime? GetNgayXuatCuoiCung()
+        {
+            return _phieuXuatDAL.GetNgayXuatCuoiCung();
+        }
     }
 }

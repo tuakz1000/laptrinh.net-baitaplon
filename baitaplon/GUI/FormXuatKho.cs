@@ -23,9 +23,23 @@ namespace baitaplon.GUI
             UIHelper.StyleDataGridView(dgvPhieu);
             LoadKHCombo();
             LoadTrangThaiCombo();
-            dtpTuNgay.Value = DateTime.Now.AddDays(-30);
-            dtpDenNgay.Value = DateTime.Now;
+            SetDefaultDateRange();
             LoadData();
+        }
+
+        /// <summary>
+        /// Mặc định lọc từ ngày phiếu đầu tiên đến hôm nay (hoặc ngày phiếu gần nhất nếu có phiếu tương lai).
+        /// </summary>
+        private void SetDefaultDateRange()
+        {
+            DateTime tu = _bus.GetNgayXuatDauTien() ?? DateTime.Today.AddYears(-1);
+            DateTime den = _bus.GetNgayXuatCuoiCung() ?? DateTime.Today;
+            if (den < DateTime.Today) den = DateTime.Today;
+            if (den < tu) den = tu;
+            if (tu < dtpTuNgay.MinDate) tu = dtpTuNgay.MinDate;
+            if (den > dtpDenNgay.MaxDate) den = dtpDenNgay.MaxDate;
+            dtpTuNgay.Value = tu;
+            dtpDenNgay.Value = den;
         }
 
         private void LoadKHCombo()
@@ -100,7 +114,8 @@ namespace baitaplon.GUI
             if (!MessageHelper.Confirm("Xác nhận phiếu xuất này? Tồn kho sẽ được trừ đi.")) return;
             try
             {
-                _bus.XacNhanPhieuXuat(px.MaPhieuXuat);
+                AppLogger.Do("Xác nhận phiếu xuất", "Phiếu xuất", px.MaPhieuXuatCode,
+                    () => _bus.XacNhanPhieuXuat(px.MaPhieuXuat));
                 MessageHelper.ShowSuccess("Đã xác nhận phiếu xuất và cập nhật tồn kho!");
                 LoadData();
             }
@@ -116,7 +131,8 @@ namespace baitaplon.GUI
             if (!MessageHelper.ConfirmWarning("Hủy phiếu xuất này?" + (px.TrangThai == 1 ? " Tồn kho sẽ được hoàn trả." : ""))) return;
             try
             {
-                _bus.HuyPhieuXuat(px.MaPhieuXuat);
+                AppLogger.Do("Hủy phiếu xuất", "Phiếu xuất", px.MaPhieuXuatCode,
+                    () => _bus.HuyPhieuXuat(px.MaPhieuXuat));
                 MessageHelper.ShowSuccess("Đã hủy phiếu xuất!");
                 LoadData();
             }
@@ -303,12 +319,14 @@ namespace baitaplon.GUI
 
                 if (_isEdit)
                 {
-                    _bus.CapNhatPhieuXuat(px, chiTiet);
+                    AppLogger.Do("Sửa phiếu xuất", "Phiếu xuất", px.MaPhieuXuatCode,
+                        () => _bus.CapNhatPhieuXuat(px, chiTiet));
                     MessageHelper.ShowSuccess("Cập nhật phiếu xuất thành công!");
                 }
                 else
                 {
-                    _bus.TaoPhieuXuat(px, chiTiet);
+                    AppLogger.Do("Tạo phiếu xuất", "Phiếu xuất", px.MaPhieuXuatCode,
+                        () => _bus.TaoPhieuXuat(px, chiTiet));
                     MessageHelper.ShowSuccess("Tạo phiếu xuất thành công!");
                 }
 

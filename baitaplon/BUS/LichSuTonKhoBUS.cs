@@ -35,5 +35,18 @@ namespace baitaplon.BUS
         {
             return _lichSuTonKhoDAL.GetAll(tuNgay, denNgay);
         }
+
+        /// <summary>
+        /// Ngày phát sinh lịch sử đầu tiên/gần nhất (mặc định cho bộ lọc)
+        /// </summary>
+        public DateTime? GetNgayTaoDauTien()
+        {
+            return _lichSuTonKhoDAL.GetNgayTaoDauTien();
+        }
+
+        public DateTime? GetNgayTaoCuoiCung()
+        {
+            return _lichSuTonKhoDAL.GetNgayTaoCuoiCung();
+        }
     }
 }

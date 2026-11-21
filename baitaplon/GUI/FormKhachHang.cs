@@ -16,17 +16,47 @@ namespace baitaplon.GUI
             InitializeComponent();
         }
 
+        private const string PlaceholderText = "Tìm kiếm...";
+
         private void FormKhachHang_Load(object sender, EventArgs e)
         {
             UIHelper.StyleDataGridView(dgvData);
+            // Ô tìm kiếm hiển thị chữ gợi ý -> không được coi là từ khóa
+            SetupSearchPlaceholder(txtTimKiem);
             LoadData();
+        }
+
+        /// <summary>
+        /// Chữ gợi ý trong ô tìm kiếm: xóa khi focus, hiện lại khi trống.
+        /// </summary>
+        private void SetupSearchPlaceholder(TextBox txt)
+        {
+            txt.GotFocus += (s, ev) =>
+            {
+                if (txt.Text == PlaceholderText) { txt.Text = ""; txt.ForeColor = Color.FromArgb(33, 37, 41); }
+            };
+            txt.LostFocus += (s, ev) =>
+            {
+                if (string.IsNullOrWhiteSpace(txt.Text)) { txt.Text = PlaceholderText; txt.ForeColor = Color.Gray; }
+            };
+            if (string.IsNullOrEmpty(txt.Text))
+            {
+                txt.Text = PlaceholderText;
+                txt.ForeColor = Color.Gray;
+            }
+        }
+
+        private string GetTuKhoa()
+        {
+            string kw = txtTimKiem.Text.Trim();
+            return kw == PlaceholderText ? "" : kw;
         }
 
         private void LoadData()
         {
             try
             {
-                string kw = txtTimKiem.Text.Trim();
+                string kw = GetTuKhoa();
                 var list = string.IsNullOrEmpty(kw) ? _bus.GetAll() : _bus.Search(kw);
                 dgvData.Rows.Clear();
                 foreach (var kh in list)
@@ -105,7 +135,12 @@ namespace baitaplon.GUI
                     Email = txtEmail.Text.Trim(),
                     DiaChi = txtDiaChi.Text.Trim()
                 };
-                if (_maKH > 0) _bus.CapNhatKhachHang(kh); else _bus.ThemKhachHang(kh);
+                if (_maKH > 0)
+                    AppLogger.Do("Sửa khách hàng", "Khách hàng", kh.TenKH,
+                        () => _bus.CapNhatKhachHang(kh));
+                else
+                    AppLogger.Do("Thêm khách hàng", "Khách hàng", kh.TenKH,
+                        () => _bus.ThemKhachHang(kh));
                 MessageHelper.ShowSuccess(_maKH > 0 ? "Cập nhật thành công!" : "Thêm thành công!");
                 this.DialogResult = DialogResult.OK; this.Close();
             }

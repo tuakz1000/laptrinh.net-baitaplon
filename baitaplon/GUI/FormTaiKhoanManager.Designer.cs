@@ -21,6 +21,7 @@ namespace baitaplon.GUI
             System.Windows.Forms.DataGridViewCellStyle h = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlTop = new System.Windows.Forms.Panel();
             this.btnKhoaMoKhoa = new System.Windows.Forms.Button();
+            this.btnNhatKy = new System.Windows.Forms.Button();
             this.btnResetMatKhau = new System.Windows.Forms.Button();
             this.btnSua = new System.Windows.Forms.Button();
             this.btnThem = new System.Windows.Forms.Button();
@@ -30,6 +31,7 @@ namespace baitaplon.GUI
             this.SuspendLayout();
             // pnlTop
             this.pnlTop.BackColor = System.Drawing.Color.White;
+            this.pnlTop.Controls.Add(this.btnNhatKy);
             this.pnlTop.Controls.Add(this.btnKhoaMoKhoa);
             this.pnlTop.Controls.Add(this.btnResetMatKhau);
             this.pnlTop.Controls.Add(this.btnSua);
@@ -77,6 +79,16 @@ namespace baitaplon.GUI
             this.btnKhoaMoKhoa.Size = new System.Drawing.Size(130, 30);
             this.btnKhoaMoKhoa.Text = "🔒 Khóa/Mở khóa";
             this.btnKhoaMoKhoa.Click += new System.EventHandler(this.btnKhoaMoKhoa_Click);
+            // btnNhatKy
+            this.btnNhatKy.BackColor = System.Drawing.Color.FromArgb(108, 117, 125);
+            this.btnNhatKy.FlatAppearance.BorderSize = 0;
+            this.btnNhatKy.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNhatKy.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnNhatKy.ForeColor = System.Drawing.Color.White;
+            this.btnNhatKy.Location = new System.Drawing.Point(520, 10);
+            this.btnNhatKy.Size = new System.Drawing.Size(160, 30);
+            this.btnNhatKy.Text = "📜 Nhật ký hệ thống";
+            this.btnNhatKy.Click += new System.EventHandler(this.btnNhatKy_Click);
             // dgvData
             this.dgvData.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvData.AllowUserToAddRows = false;
@@ -122,7 +134,7 @@ namespace baitaplon.GUI
         #endregion
 
         private System.Windows.Forms.Panel pnlTop;
-        private System.Windows.Forms.Button btnThem, btnSua, btnResetMatKhau, btnKhoaMoKhoa;
+        private System.Windows.Forms.Button btnThem, btnSua, btnResetMatKhau, btnKhoaMoKhoa, btnNhatKy;
         private System.Windows.Forms.DataGridView dgvData;
     }
 

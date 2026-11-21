@@ -6,6 +6,36 @@ namespace baitaplon.DAL
 {
     public class ThongKeDAL
     {
+        /// <summary>
+        /// Ngày giao dịch đầu tiên (nhập hoặc xuất) có trong cơ sở dữ liệu
+        /// </summary>
+        public DateTime? GetNgayGiaoDichDauTien()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                @"SELECT MIN(Ngay) FROM (
+                      SELECT MIN(NgayNhap) AS Ngay FROM PhieuNhap WHERE NgayNhap IS NOT NULL
+                      UNION ALL
+                      SELECT MIN(NgayXuat) AS Ngay FROM PhieuXuat WHERE NgayXuat IS NOT NULL
+                  ) t");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
+        /// <summary>
+        /// Ngày giao dịch gần nhất (nhập hoặc xuất) có trong cơ sở dữ liệu
+        /// </summary>
+        public DateTime? GetNgayGiaoDichCuoiCung()
+        {
+            object result = DatabaseHelper.ExecuteScalar(
+                @"SELECT MAX(Ngay) FROM (
+                      SELECT MAX(NgayNhap) AS Ngay FROM PhieuNhap WHERE NgayNhap IS NOT NULL
+                      UNION ALL
+                      SELECT MAX(NgayXuat) AS Ngay FROM PhieuXuat WHERE NgayXuat IS NOT NULL
+                  ) t");
+            if (result == null || result == DBNull.Value) return null;
+            return Convert.ToDateTime(result);
+        }
+
         public int GetTongSanPham()
         {
             return Convert.ToInt32(DatabaseHelper.ExecuteScalar("SELECT COUNT(*) FROM SanPham WHERE TrangThai=1"));
@@ -135,30 +165,26 @@ namespace baitaplon.DAL
 
         public DataTable GetThongKeNhapXuatTheoThang(int nam)
         {
-            string query = @"
-                SELECT m.Thang,
-                       COALESCE(n.TongNhap, 0) AS TongNhap,
-                       COALESCE(x.TongXuat, 0) AS TongXuat
-                FROM (SELECT 1 AS Thang UNION SELECT 2 UNION SELECT 3 UNION SELECT 4
-                      UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8
-                      UNION SELECT 9 UNION SELECT 10 UNION SELECT 11 UNION SELECT 12) m
-                LEFT JOIN (SELECT MONTH(NgayNhap) AS Thang, SUM(TongTien) AS TongNhap
-                           FROM PhieuNhap WHERE YEAR(NgayNhap)=@Nam AND TrangThai=1
-                           GROUP BY MONTH(NgayNhap)) n ON m.Thang = n.Thang
-                LEFT JOIN (SELECT MONTH(NgayXuat) AS Thang, SUM(TongTien) AS TongXuat
-                           FROM PhieuXuat WHERE YEAR(NgayXuat)=@Nam AND TrangThai=1
-                           GROUP BY MONTH(NgayXuat)) x ON m.Thang = x.Thang
-                ORDER BY m.Thang";
-            return DatabaseHelper.ExecuteReader(query, new MySqlParameter("@Nam", nam));
+            // Truy vấn trong Stored Procedure (yêu cầu: Truy vấn trong Procedure)
+            return DatabaseHelper.ExecuteReader("CALL sp_ThongKeNhapXuatTheoThang(@Nam)",
+                new MySqlParameter("@Nam", nam));
+        }
+
+        /// <summary>
+        /// Danh sách tồn kho lấy từ VIEW v_TonKhoSanPham (yêu cầu: Truy vấn trong CSDL).
+        /// </summary>
+        public DataTable GetTonKhoTuView()
+        {
+            return DatabaseHelper.ExecuteReader("SELECT * FROM v_TonKhoSanPham ORDER BY TenSP");
         }
 
         public DataTable GetTopSanPhamTonKho(int top)
         {
+            // Lấy từ VIEW để minh họa truy vấn trong CSDL
             string query = @"
-                SELECT sp.MaSPCode, sp.TenSP, sp.SoLuongTon,
-                       (sp.SoLuongTon * sp.GiaNhap) AS GiaTriTon
-                FROM SanPham sp WHERE sp.TrangThai=1
-                ORDER BY sp.SoLuongTon DESC
+                SELECT MaSPCode, TenSP, SoLuongTon, GiaTriTon
+                FROM v_TonKhoSanPham
+                ORDER BY SoLuongTon DESC
                 LIMIT @Top";
             return DatabaseHelper.ExecuteReader(query, new MySqlParameter("@Top", top));
         }

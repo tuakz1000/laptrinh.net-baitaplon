@@ -68,10 +68,24 @@ namespace baitaplon.GUI
             if (!MessageHelper.Confirm("Đặt lại mật khẩu cho tài khoản này?")) return;
             try
             {
-                _bus.ResetMatKhau(tk.MaTK, mk);
+                AppLogger.Do("Đặt lại mật khẩu", "Tài khoản", tk.TenDangNhap,
+                    () => _bus.ResetMatKhau(tk.MaTK, mk));
                 MessageHelper.ShowSuccess("Đã đặt lại mật khẩu!");
             }
             catch (Exception ex) { MessageHelper.ShowError(ex.Message); }
+        }
+
+        private void btnNhatKy_Click(object sender, EventArgs e)
+        {
+            if (!TaiKhoanBUS.HasPermission("XEM_NHAT_KY"))
+            {
+                MessageHelper.ShowWarning("Chỉ Admin mới được xem nhật ký hệ thống!");
+                return;
+            }
+            using (var frm = new FormNhatKy())
+            {
+                frm.ShowDialog(this);
+            }
         }
 
         private void btnKhoaMoKhoa_Click(object sender, EventArgs e)
@@ -84,13 +98,13 @@ namespace baitaplon.GUI
                 if (tk.TrangThai == 1)
                 {
                     if (!MessageHelper.Confirm("Khóa tài khoản '" + tk.TenDangNhap + "'?")) return;
-                    _bus.KhoaTaiKhoan(tk.MaTK);
+                    AppLogger.Do("Khóa tài khoản", "Tài khoản", tk.TenDangNhap, () => _bus.KhoaTaiKhoan(tk.MaTK));
                     MessageHelper.ShowSuccess("Đã khóa tài khoản!");
                 }
                 else
                 {
                     if (!MessageHelper.Confirm("Mở khóa tài khoản '" + tk.TenDangNhap + "'?")) return;
-                    _bus.MoKhoaTaiKhoan(tk.MaTK);
+                    AppLogger.Do("Mở khóa tài khoản", "Tài khoản", tk.TenDangNhap, () => _bus.MoKhoaTaiKhoan(tk.MaTK));
                     MessageHelper.ShowSuccess("Đã mở khóa tài khoản!");
                 }
                 LoadData();
@@ -182,7 +196,7 @@ namespace baitaplon.GUI
                         MaVaiTro = vt.MaVaiTro,
                         TrangThai = chkHoatDong.Checked ? 1 : 0
                     };
-                    _bus.CapNhatTaiKhoan(tk);
+                    AppLogger.Do("Sửa tài khoản", "Tài khoản", tk.TenDangNhap, () => _bus.CapNhatTaiKhoan(tk));
                     if (!string.IsNullOrWhiteSpace(txtMatKhau.Text))
                     {
                         _bus.ResetMatKhau(_maTK, txtMatKhau.Text);
@@ -199,7 +213,8 @@ namespace baitaplon.GUI
                         MaVaiTro = vt.MaVaiTro,
                         TrangThai = 1
                     };
-                    _bus.ThemTaiKhoan(tk, txtMatKhau.Text);
+                    AppLogger.Do("Thêm tài khoản", "Tài khoản", tk.TenDangNhap,
+                        () => _bus.ThemTaiKhoan(tk, txtMatKhau.Text));
                     MessageHelper.ShowSuccess("Thêm tài khoản thành công!");
                 }
                 this.DialogResult = DialogResult.OK;

@@ -222,5 +222,18 @@ namespace baitaplon.BUS
         {
             return _phieuNhapDAL.GetThongKeNhapTheoThang(nam);
         }
+
+        /// <summary>
+        /// Ngày nhập đầu tiên/gần nhất có trong DB (mặc định cho bộ lọc)
+        /// </summary>
+        public DateTime? GetNgayNhapDauTien()
+        {
+            return _phieuNhapDAL.GetNgayNhapDauTien();
+        }
+
+        public DateTime? GetNgayNhapCuoiCung()
+        {
+            return _phieuNhapDAL.GetNgayNhapCuoiCung();
+        }
     }
 }

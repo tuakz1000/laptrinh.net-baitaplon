@@ -58,6 +58,7 @@ namespace baitaplon.GUI
             _menuItems[pnlMenuBaoCao] = lblMenuBaoCao;
             _menuItems[pnlMenuNhanVien] = lblMenuNhanVien;
             _menuItems[pnlMenuTaiKhoan] = lblMenuTaiKhoan;
+            _menuItems[pnlMenuNhatKy] = lblMenuNhatKy;
 
             foreach (var kvp in _menuItems)
             {
@@ -83,6 +84,7 @@ namespace baitaplon.GUI
 
             pnlMenuNhanVien.Visible = TaiKhoanBUS.HasPermission("QUAN_LY_NHAN_VIEN");
             pnlMenuTaiKhoan.Visible = TaiKhoanBUS.HasPermission("QUAN_LY_TAI_KHOAN");
+            pnlMenuNhatKy.Visible = TaiKhoanBUS.HasPermission("XEM_NHAT_KY");
         }
 
         private void Menu_MouseEnter(object sender, EventArgs e)
@@ -122,6 +124,7 @@ namespace baitaplon.GUI
             else if (pnl == pnlMenuBaoCao) LoadBaoCao();
             else if (pnl == pnlMenuNhanVien) LoadNhanVien();
             else if (pnl == pnlMenuTaiKhoan) LoadTaiKhoan();
+            else if (pnl == pnlMenuNhatKy) LoadNhatKy();
         }
 
         private void SetActiveMenu(Panel pnl)
@@ -208,10 +211,22 @@ namespace baitaplon.GUI
             LoadForm(new FormTaiKhoanManager(), "🔑 Quản lý Tài khoản");
         }
 
+        private void LoadNhatKy()
+        {
+            if (!TaiKhoanBUS.HasPermission("XEM_NHAT_KY"))
+            {
+                MessageHelper.ShowWarning("Bạn không có quyền xem nhật ký hệ thống!");
+                return;
+            }
+            LoadForm(new FormNhatKy(), "📜 Nhật ký & Hiệu năng");
+        }
+
         private void btnDangXuat_Click(object sender, EventArgs e)
         {
             if (MessageHelper.Confirm("Bạn có chắc chắn muốn đăng xuất?"))
             {
+                AppLogger.GhiNhatKy("Đăng xuất", "Hệ thống",
+                    "Người dùng " + (_currentUser == null ? "" : _currentUser.TenDangNhap) + " đăng xuất", "THANH_CONG", 0);
                 this.Close();
             }
         }

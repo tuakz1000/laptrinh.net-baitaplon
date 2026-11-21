@@ -11,6 +11,7 @@
 - **Tồn kho & Lịch sử**: Xem tồn kho thực tế, lịch sử nhập/xuất chi tiết
 - **Báo cáo & Thống kê**: Dashboard KPI, biểu đồ nhập/xuất theo tháng, xuất Excel/PDF
 - **Bảo mật**: Mật khẩu hash BCrypt, connection string riêng biệt
+- **Admin**: Nhật ký hoạt động người dùng, file log, thống kê hiệu năng nghiệp vụ (thời gian xử lý từng thao tác)
 
 ## 🛠️ Yêu cầu hệ thống
 
@@ -89,6 +90,33 @@ baitaplon/
 └── SQL/
     └── create_database.sql    # Schema + dữ liệu mẫu
 ```
+
+## 🧩 Đáp ứng yêu cầu đồ án
+
+| Yêu cầu | Cài đặt trong code |
+|---------|--------------------|
+| Hướng đối tượng - Interface | `Models/IEntity.cs`, `DAL/IRepository.cs` |
+| Kế thừa | `Models/BaseEntity.cs` → NhaCungCap, KhachHang, SanPham, DanhMuc, DonViTinh; `DAL/BaseRepository.cs` → các DAL |
+| Kết tập (has-a) | `PhieuNhap.ChiTietPhieuNhaps`, `PhieuXuat.ChiTietPhieuXuats` (List chi tiết) |
+| Số lớp | Hơn 40 lớp (Models + DAL + BUS + GUI) |
+| CRUD đầy đủ | Thêm/Sửa/Xem/Xóa mềm cho Sản phẩm, Danh mục, ĐVT, NCC, Khách hàng, Nhân viên, Tài khoản; phiếu nhập/xuất có Tạo/Sửa/Xác nhận/Hủy |
+| Báo cáo | `FormBaoCao`, `FormTonKho`, `FormNhatKy` xuất Excel/PDF |
+| Truy vấn trong form | Lọc/tìm kiếm trực tiếp trên DataGridView ở các form |
+| Truy vấn trong CSDL (View) | `v_TonKhoSanPham`, `v_PhieuNhapTongHop`, `v_PhieuXuatTongHop` |
+| Truy vấn trong Procedure | `sp_GhiNhatKy`, `sp_LayNhatKy`, `sp_LayTonKho`, `sp_ThongKeNhapXuatTheoThang` |
+| Kiến trúc 3 tầng | GUI → BUS → DAL → MySQL |
+| Admin: nhật ký người dùng | Bảng `NhatKyHoatDong`, menu **📜 Nhật ký** (chỉ Admin), `FormNhatKy` |
+| Admin: log | `Helpers/AppLogger.cs` ghi DB + file `bin/.../logs/log-yyyyMMdd.txt` |
+| Admin: hiệu năng nghiệp vụ | `Stopwatch` đo từng thao tác, lưu `ThoiGianXuLyMs`, thống kê TB/nhanh nhất/chậm nhất |
+
+### Bảng phân công (gợi ý)
+
+| Thành viên | Phụ trách | File chính |
+|-----------|-----------|------------|
+| Thành viên 1 | Tầng dữ liệu + SQL | `DAL/`, `SQL/` |
+| Thành viên 2 | Nghiệp vụ | `BUS/`, `Models/` |
+| Thành viên 3 | Giao diện + báo cáo | `GUI/`, `Helpers/` |
+| Cả nhóm | Kiểm thử, viết báo cáo Word | `README.md`, tài liệu |
 
 ## ⚡ Các lưu ý quan trọng
 
