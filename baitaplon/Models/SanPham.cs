@@ -25,5 +25,9 @@ namespace baitaplon.Models
         // Navigation properties
         public string TenDanhMuc { get; set; }
         public string TenDVT { get; set; }
+
+        // Kết tập (has-a): sản phẩm thuộc một danh mục và một đơn vị tính
+        public DanhMuc DanhMuc { get; set; }
+        public DonViTinh DonViTinh { get; set; }
     }
 }

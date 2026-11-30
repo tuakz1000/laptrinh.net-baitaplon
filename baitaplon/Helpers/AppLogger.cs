@@ -24,16 +24,20 @@ namespace baitaplon.Helpers
         /// <summary>Ghi ra file log văn bản theo ngày (log địa phương).</summary>
         public static void GhiLogTep(string capDo, string hanhDong, string chiTiet)
         {
+            GhiLogTepCho(TaiKhoanBUS.CurrentUser?.TenDangNhap, capDo, hanhDong, chiTiet);
+        }
+
+        private static void GhiLogTepCho(string ten, string capDo, string hanhDong, string chiTiet)
+        {
             try
             {
                 lock (Khoa)
                 {
                     if (!Directory.Exists(ThuMucLog)) Directory.CreateDirectory(ThuMucLog);
                     string file = Path.Combine(ThuMucLog, "log-" + DateTime.Now.ToString("yyyyMMdd") + ".txt");
-                    TaiKhoan tk = TaiKhoanBUS.CurrentUser;
-                    string nguoiDung = tk == null ? "(chưa đăng nhập)" : tk.TenDangNhap;
+                    string nguoiDung = string.IsNullOrEmpty(ten) ? "(chưa đăng nhập)" : MotDong(CatNgan(ten, 50));
                     string dong = string.Format("{0:dd/MM/yyyy HH:mm:ss}\t{1}\t{2}\t{3}\t{4}",
-                        DateTime.Now, capDo, nguoiDung, hanhDong, CatNgan(chiTiet, 500));
+                        DateTime.Now, capDo, nguoiDung, hanhDong, MotDong(CatNgan(chiTiet, 500)));
                     File.AppendAllText(file, dong + Environment.NewLine, Encoding.UTF8);
                 }
             }
@@ -78,7 +82,7 @@ namespace baitaplon.Helpers
                 ThoiGian = DateTime.Now
             };
             Bus.Ghi(nk);
-            GhiLogTep(ketQua, hanhDong, CatNgan(chiTiet, 500) + " | " + nk.ThoiGianXuLyMs + "ms");
+            GhiLogTepCho(tenDangNhap, ketQua, hanhDong, CatNgan(chiTiet, 500) + " | " + nk.ThoiGianXuLyMs + "ms");
         }
 
         public static void ThanhCong(string hanhDong, string doiTuong, string chiTiet, int thoiGianMs)
@@ -116,6 +120,11 @@ namespace baitaplon.Helpers
         public static void Do(string hanhDong, string doiTuong, string chiTiet, Action thaoTac)
         {
             Do<object>(hanhDong, doiTuong, chiTiet, () => { thaoTac(); return null; });
+        }
+
+        private static string MotDong(string text)
+        {
+            return text.Replace((char)13, ' ').Replace((char)10, ' ').Replace((char)9, ' ');
         }
 
         private static string CatNgan(string text, int max)

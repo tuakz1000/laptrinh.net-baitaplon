@@ -293,6 +293,12 @@ namespace baitaplon.DAL
             if (row.Table.Columns.Contains("TenVaiTro") && row["TenVaiTro"] != DBNull.Value)
                 tk.TenVaiTro = row["TenVaiTro"].ToString();
 
+            // Kết tập: gắn đối tượng Nhân viên / Vai trò vào Tài khoản
+            if (tk.MaNV.HasValue && !string.IsNullOrEmpty(tk.TenNhanVien))
+                tk.NhanVien = new NhanVien { MaNV = tk.MaNV.Value, HoTen = tk.TenNhanVien };
+            if (!string.IsNullOrEmpty(tk.TenVaiTro))
+                tk.VaiTro = new VaiTro { MaVaiTro = tk.MaVaiTro, TenVaiTro = tk.TenVaiTro };
+
             return tk;
         }
     }

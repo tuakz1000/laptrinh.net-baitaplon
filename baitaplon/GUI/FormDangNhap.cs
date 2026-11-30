@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 using baitaplon.BUS;
@@ -69,29 +68,16 @@ namespace baitaplon.GUI
             {
                 lblThongBao.Text = "Đang đăng nhập...";
                 lblThongBao.ForeColor = Color.FromArgb(108, 117, 125);
-                Application.DoEvents();
 
-                TaiKhoanBUS bus = new TaiKhoanBUS();
-                Stopwatch dongHo = Stopwatch.StartNew();
+                IAuthService bus = new TaiKhoanBUS();
                 TaiKhoan taiKhoan = bus.DangNhap(tenDangNhap, matKhau);
-                dongHo.Stop();
-                int thoiGianMs = (int)dongHo.ElapsedMilliseconds;
-
                 if (taiKhoan != null)
                 {
-                    // Ghi nhật ký đăng nhập thành công (kèm thời gian xử lý)
-                    AppLogger.GhiNhatKyThuocVe(taiKhoan.MaTK, taiKhoan.TenDangNhap,
-                        "Đăng nhập", "Hệ thống", "Đăng nhập thành công", "THANH_CONG", thoiGianMs);
-
                     // Save or clear remembered credentials
                     if (chkLuuThongTin.Checked)
                         LoginConfig.SaveLogin(tenDangNhap, matKhau);
                     else
                         LoginConfig.ClearLogin();
-
-                    // Set current user
-                    TaiKhoanBUS.CurrentUser = taiKhoan;
-                    TaiKhoanBUS.CurrentPermissions = bus.GetQuyenByVaiTro(taiKhoan.MaVaiTro);
 
                     this.Hide();
                     FormMain frm = new FormMain(taiKhoan);
@@ -108,10 +94,6 @@ namespace baitaplon.GUI
                 }
                 else
                 {
-                    // Ghi nhật ký đăng nhập thất bại
-                    AppLogger.GhiNhatKyThuocVe(null, tenDangNhap,
-                        "Đăng nhập", "Hệ thống", "Sai tên đăng nhập hoặc mật khẩu", "THAT_BAI", thoiGianMs);
-
                     lblThongBao.Text = "Tên đăng nhập hoặc mật khẩu không đúng!";
                     lblThongBao.ForeColor = Color.FromArgb(244, 67, 54);
                     txtMatKhau.SelectAll();

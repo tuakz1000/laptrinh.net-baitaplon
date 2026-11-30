@@ -7,7 +7,7 @@ namespace baitaplon.BUS
     /// <summary>
     /// Lớp xử lý nghiệp vụ cho Thống kê và Báo cáo
     /// </summary>
-    public class ThongKeBUS
+    public class ThongKeBUS : IThongKeService
     {
         private readonly ThongKeDAL _thongKeDAL;
 

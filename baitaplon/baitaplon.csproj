@@ -84,6 +84,9 @@
     <Reference Include="System.IO.Packaging">
       <HintPath>..\packages\System.IO.Packaging.8.0.0\lib\net462\System.IO.Packaging.dll</HintPath>
     </Reference>
+    <Reference Include="BouncyCastle.Cryptography">
+      <HintPath>..\packages\BouncyCastle.Cryptography.2.4.0\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
     <Reference Include="itextsharp">
       <HintPath>..\packages\iTextSharp.5.5.13.4\lib\net461\itextsharp.dll</HintPath>
     </Reference>
@@ -118,6 +121,8 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Compile Include="Models\IEntity.cs" />
+    <Compile Include="Models\Interfaces.cs" />
+    <Compile Include="BUS\IServices.cs" />
     <Compile Include="Models\BaseEntity.cs" />
     <Compile Include="Models\VaiTro.cs" />
     <Compile Include="Models\NhanVien.cs" />
@@ -164,6 +169,14 @@
     <Compile Include="BUS\NhatKyHoatDongBUS.cs" />
     <Compile Include="Helpers\Helpers.cs" />
     <Compile Include="Helpers\AppLogger.cs" />
+    <Compile Include="Reports\BaoCaoData.cs" />
+    <Compile Include="Reports\IReportRenderer.cs" />
+    <Compile Include="Reports\PdfReportRenderer.cs" />
+    <Compile Include="Reports\CrystalReportBridge.cs" />
+    <None Include="Reports\Crystal\BaoCao.xsd" />
+    <Content Include="Reports\Crystal	emplate.rpt" Condition="Exists('Reports\Crystal	emplate.rpt')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Compile Include="GUI\FormDangNhap.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -259,6 +272,9 @@
     </Compile>
     <Compile Include="GUI\FormChonSanPham.Designer.cs">
       <DependentUpon>FormChonSanPham.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GUI\FormXemLog.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="GUI\FormNhatKy.cs">
       <SubType>Form</SubType>

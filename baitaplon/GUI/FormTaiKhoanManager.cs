@@ -21,6 +21,8 @@ namespace baitaplon.GUI
 
         private void FormTaiKhoanManager_Load(object sender, EventArgs e)
         {
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
+            btnNhatKy.Visible = TaiKhoanBUS.HasPermission("XEM_NHAT_KY");
             UIHelper.StyleDataGridView(dgvData);
             LoadData();
         }
@@ -82,7 +84,8 @@ namespace baitaplon.GUI
                 MessageHelper.ShowWarning("Chỉ Admin mới được xem nhật ký hệ thống!");
                 return;
             }
-            using (var frm = new FormNhatKy())
+            var tk = dgvData.SelectedRows.Count > 0 ? dgvData.SelectedRows[0].Tag as TaiKhoan : null;
+            using (var frm = tk == null ? new FormNhatKy() : new FormNhatKy(tk.MaTK))
             {
                 frm.ShowDialog(this);
             }

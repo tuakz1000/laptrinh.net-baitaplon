@@ -5,7 +5,7 @@ namespace baitaplon.Models
     /// <summary>
     /// Nhà cung cấp. Kế thừa BaseEntity, hiện thực IEntity (OOP - Interface/Kế thừa).
     /// </summary>
-    public class NhaCungCap : BaseEntity
+    public class NhaCungCap : BaseEntity, IDoiTac
     {
         public int MaNCC { get; set; }
         public override int Id { get { return MaNCC; } }

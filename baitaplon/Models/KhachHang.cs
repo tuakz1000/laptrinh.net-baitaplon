@@ -5,7 +5,7 @@ namespace baitaplon.Models
     /// <summary>
     /// Khách hàng. Kế thừa BaseEntity, hiện thực IEntity (OOP - Interface/Kế thừa).
     /// </summary>
-    public class KhachHang : BaseEntity
+    public class KhachHang : BaseEntity, IDoiTac
     {
         public int MaKH { get; set; }
         public override int Id { get { return MaKH; } }

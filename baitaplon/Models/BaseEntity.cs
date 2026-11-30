@@ -6,7 +6,7 @@ namespace baitaplon.Models
     /// Lớp cơ sở cho các thực thể nghiệp vụ (OOP - Kế thừa).
     /// Mọi đối tượng kế thừa đều có mã, tên hiển thị, trạng thái và ngày tạo/cập nhật.
     /// </summary>
-    public abstract class BaseEntity : IEntity
+    public abstract class BaseEntity : IEntity, IAuditable
     {
         public abstract int Id { get; }
         public abstract string DisplayName { get; }

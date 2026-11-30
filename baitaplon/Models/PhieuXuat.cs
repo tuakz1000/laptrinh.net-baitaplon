@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace baitaplon.Models
 {
-    public class PhieuXuat
+    public class PhieuXuat : IPhieuChungTu
     {
         public int MaPhieuXuat { get; set; }
         public string MaPhieuXuatCode { get; set; }
@@ -23,8 +23,17 @@ namespace baitaplon.Models
         public string TenNguoiTao { get; set; }
         public string TenNguoiXacNhan { get; set; }
 
+        // Kết tập (has-a): phiếu xuất gắn với một khách hàng
+        public KhachHang KhachHang { get; set; }
+
         // Chi tiết phiếu xuất
         public List<ChiTietPhieuXuat> ChiTietPhieuXuats { get; set; }
+
+        // ===== IPhieuChungTu (dùng chung với PhieuNhap) =====
+        public string SoPhieu { get { return MaPhieuXuatCode; } }
+        public DateTime NgayLap { get { return NgayXuat; } }
+        public int SoDongChiTiet { get { return ChiTietPhieuXuats == null ? 0 : ChiTietPhieuXuats.Count; } }
+        public bool DaXacNhan { get { return TrangThai == 1; } }
 
         public PhieuXuat()
         {

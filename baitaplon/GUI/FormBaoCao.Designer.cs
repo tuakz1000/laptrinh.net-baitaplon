@@ -25,6 +25,7 @@ namespace baitaplon.GUI
             this.btnTopSP = new System.Windows.Forms.Button();
             this.btnXuatExcel = new System.Windows.Forms.Button();
             this.btnXuatPDF = new System.Windows.Forms.Button();
+            this.btnCrystal = new System.Windows.Forms.Button();
             this.lblTitle = new System.Windows.Forms.Label();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.chartDoanhThu = new System.Windows.Forms.DataVisualization.Charting.Chart();
@@ -41,6 +42,7 @@ namespace baitaplon.GUI
             this.pnlTop.BackColor = System.Drawing.Color.White;
             this.pnlTop.Controls.Add(this.lblTitle);
             this.pnlTop.Controls.Add(this.btnXuatPDF);
+            this.pnlTop.Controls.Add(this.btnCrystal);
             this.pnlTop.Controls.Add(this.btnXuatExcel);
             this.pnlTop.Controls.Add(this.btnTopSP);
             this.pnlTop.Controls.Add(this.btnLoc);
@@ -101,6 +103,17 @@ namespace baitaplon.GUI
             this.btnXuatPDF.Size = new System.Drawing.Size(100, 30);
             this.btnXuatPDF.Text = "📄 PDF";
             this.btnXuatPDF.Click += new System.EventHandler(this.btnXuatPDF_Click);
+            // btnCrystal
+            this.btnCrystal.Name = "btnCrystal";
+            this.btnCrystal.BackColor = System.Drawing.Color.FromArgb(123, 31, 162);
+            this.btnCrystal.FlatAppearance.BorderSize = 0;
+            this.btnCrystal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCrystal.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnCrystal.ForeColor = System.Drawing.Color.White;
+            this.btnCrystal.Location = new System.Drawing.Point(890, 15);
+            this.btnCrystal.Size = new System.Drawing.Size(95, 30);
+            this.btnCrystal.Text = "💠 Crystal";
+            this.btnCrystal.Click += new System.EventHandler(this.btnCrystal_Click);
             // splitContainer1
             this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitContainer1.Location = new System.Drawing.Point(15, 75);
@@ -160,6 +173,7 @@ namespace baitaplon.GUI
         private System.Windows.Forms.Button btnTopSP;
         private System.Windows.Forms.Button btnXuatExcel;
         private System.Windows.Forms.Button btnXuatPDF;
+        private System.Windows.Forms.Button btnCrystal;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.SplitContainer splitContainer1;
         private System.Windows.Forms.DataVisualization.Charting.Chart chartDoanhThu;

@@ -16,20 +16,41 @@ namespace baitaplon.GUI
     /// </summary>
     public partial class FormNhatKy : Form
     {
-        private readonly NhatKyHoatDongBUS _bus = new NhatKyHoatDongBUS();
+        private readonly INhatKyService _bus = new NhatKyHoatDongBUS();
 
         public FormNhatKy()
         {
             InitializeComponent();
         }
 
+        public FormNhatKy(int maTK) : this()
+        {
+            _maTKBanDau = maTK;
+        }
+
+        private readonly int? _maTKBanDau;
+
         private void FormNhatKy_Load(object sender, EventArgs e)
         {
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
+            if (!TaiKhoanBUS.HasPermission("XEM_NHAT_KY")) { Close(); return; }
             UIHelper.StyleDataGridView(dgvNhatKy);
             UIHelper.StyleDataGridView(dgvHieuSuat);
             dtpTuNgay.Value = DateTime.Today.AddDays(-30);
             dtpDenNgay.Value = DateTime.Today;
-            LoadData();
+            try
+            {
+                cmbNguoiDung.Items.Add(new TaiKhoan { TenDangNhap = "Tất cả tài khoản" });
+                foreach (var tk in new TaiKhoanBUS().GetAll().OrderBy(t => t.TenDangNhap))
+                {
+                    var muc = new TaiKhoan { MaTK = tk.MaTK, TenDangNhap = tk.TenDangNhap };
+                    cmbNguoiDung.Items.Add(muc);
+                    if (tk.MaTK == _maTKBanDau) cmbNguoiDung.SelectedItem = muc;
+                }
+                if (cmbNguoiDung.SelectedIndex < 0) cmbNguoiDung.SelectedIndex = 0;
+                LoadData();
+            }
+            catch (Exception ex) { MessageHelper.ShowError("Không tải được danh sách tài khoản: " + ex.Message); }
         }
 
         private void LoadData()
@@ -37,10 +58,15 @@ namespace baitaplon.GUI
             try
             {
                 DateTime tu = dtpTuNgay.Value.Date;
-                DateTime den = dtpDenNgay.Value.Date.AddDays(1);
+                DateTime den = dtpDenNgay.Value.Date;
                 string kw = txtTimKiem.Text.Trim();
 
-                var list = _bus.GetAll(tu, den, kw);
+                var tk = cmbNguoiDung.SelectedItem as TaiKhoan;
+                int? maTK = tk != null && tk.MaTK > 0 ? (int?)tk.MaTK : null;
+                string ten = maTK.HasValue ? tk.TenDangNhap : null;
+                bool chiDangNhap = chkLichSuDangNhap.Checked;
+                var list = _bus.GetAll(tu, den, kw, maTK, ten, chiDangNhap);
+                DataTable hieuSuat = _bus.GetHieuSuat(tu, den, kw, maTK, ten, chiDangNhap);
                 dgvNhatKy.Rows.Clear();
                 foreach (NhatKyHoatDong nk in list)
                 {
@@ -57,7 +83,6 @@ namespace baitaplon.GUI
                         dgvNhatKy.Rows[idx].DefaultCellStyle.ForeColor = Color.FromArgb(244, 67, 54);
                 }
 
-                DataTable hieuSuat = _bus.GetHieuSuat(tu, den);
                 dgvHieuSuat.Rows.Clear();
                 foreach (DataRow r in hieuSuat.Rows)
                 {
@@ -69,7 +94,7 @@ namespace baitaplon.GUI
                 double tb = list.Count == 0 ? 0 : list.Average(x => x.ThoiGianXuLyMs);
                 int chamNhat = list.Count == 0 ? 0 : list.Max(x => x.ThoiGianXuLyMs);
                 lblTongQuan.Text = string.Format(
-                    "Tổng thao tác: {0}   |   Thất bại: {1}   |   Thời gian TB: {2:0.0} ms   |   Chậm nhất: {3} ms",
+                    "Hiển thị: {0}/tối đa 1.000 dòng   |   Thất bại: {1}   |   Thời gian TB: {2:0.0} ms   |   Chậm nhất: {3} ms",
                     list.Count, soLoi, tb, chamNhat);
             }
             catch (Exception ex) { MessageHelper.ShowError(ex.Message); }
@@ -80,8 +105,23 @@ namespace baitaplon.GUI
             LoadData();
         }
 
+        /// <summary>Đọc file log sử dụng ứng dụng của người dùng đang chọn.</summary>
+        private void btnDocLogFile_Click(object sender, EventArgs e)
+        {
+            if (!TaiKhoanBUS.HasPermission("XEM_NHAT_KY")) return;
+            var tk = cmbNguoiDung.SelectedItem as TaiKhoan;
+            string ten = tk != null && tk.MaTK > 0 ? tk.TenDangNhap : null;
+            try
+            {
+                using (var frm = new FormXemLog(ten, dtpTuNgay.Value.Date, dtpDenNgay.Value.Date))
+                    frm.ShowDialog(this);
+            }
+            catch (Exception ex) { MessageHelper.ShowError("Không đọc được log: " + ex.Message); }
+        }
+
         private void btnXuatExcel_Click(object sender, EventArgs e)
         {
+            if (!TaiKhoanBUS.HasPermission("XEM_NHAT_KY")) return;
             try
             {
                 using (SaveFileDialog sfd = new SaveFileDialog())
@@ -116,7 +156,8 @@ namespace baitaplon.GUI
 
                         ws.Columns().AdjustToContents();
                         ws2.Columns().AdjustToContents();
-                        wb.SaveAs(sfd.FileName);
+                        AppLogger.Do("Xuất nhật ký Excel", "Nhật ký", "Số dòng: " + dgvNhatKy.Rows.Count,
+                            () => wb.SaveAs(sfd.FileName));
                     }
                     MessageHelper.ShowSuccess("Xuất nhật ký ra Excel thành công!");
                 }

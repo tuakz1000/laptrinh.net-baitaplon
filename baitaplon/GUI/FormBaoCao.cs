@@ -7,9 +7,8 @@ using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 using baitaplon.BUS;
 using baitaplon.Helpers;
+using baitaplon.Reports;
 using ClosedXML.Excel;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
 
 namespace baitaplon.GUI
 {
@@ -176,61 +175,81 @@ namespace baitaplon.GUI
             catch (Exception ex) { MessageHelper.ShowError("Lỗi xuất Excel: " + ex.Message); }
         }
 
-        private void btnXuatPDF_Click(object sender, EventArgs e)
+        // ===== Xuất báo cáo qua IReportRenderer (PDF / Crystal) =====
+        private BangBaoCao TaoBangBaoCao()
+        {
+            var bc = new BangBaoCao
+            {
+                TieuDe = "BÁO CÁO NHẬP XUẤT KHO NĂM " + GetNamBaoCao(),
+                PhuDe = string.Format("Kỳ báo cáo: {0:dd/MM/yyyy} - {1:dd/MM/yyyy}   |   Người lập: {2}",
+                    dtpTuNgay.Value, dtpDenNgay.Value,
+                    TaiKhoanBUS.CurrentUser == null ? "" : TaiKhoanBUS.CurrentUser.DisplayName)
+            };
+            foreach (DataGridViewColumn col in dgvData.Columns)
+                bc.Cot.Add(new CotBaoCao(col.HeaderText, Math.Max(1, col.Width), LaCotSo(col.HeaderText)));
+            foreach (DataGridViewRow row in dgvData.Rows)
+            {
+                var dong = new string[dgvData.Columns.Count];
+                for (int i = 0; i < dong.Length; i++)
+                    dong[i] = row.Cells[i].Value == null ? "" : row.Cells[i].Value.ToString();
+                bc.Dong.Add(dong);
+            }
+            return bc;
+        }
+
+        private static bool LaCotSo(string tieuDe)
+        {
+            return tieuDe.Contains("nhập") || tieuDe.Contains("xuất") || tieuDe.Contains("lệch")
+                || tieuDe.Contains("kho") || tieuDe.Contains("Giá trị");
+        }
+
+        private string ChonTepLuu(string dinhDang, string moRong, string tienTo)
+        {
+            using (var sfd = new SaveFileDialog { Filter = dinhDang + "|*" + moRong })
+            {
+                sfd.FileName = tienTo + "_" + DateTime.Now.ToString("yyyyMMdd") + moRong;
+                return sfd.ShowDialog() == DialogResult.OK ? sfd.FileName : null;
+            }
+        }
+
+        private void XuatBang(IReportRenderer boXuat, string tep)
         {
             try
             {
-                SaveFileDialog sfd = new SaveFileDialog();
-                sfd.Filter = "PDF Files|*.pdf";
-                sfd.FileName = "BaoCao_" + DateTime.Now.ToString("yyyyMMdd") + ".pdf";
-                if (sfd.ShowDialog() == DialogResult.OK)
-                {
-                    using (FileStream fs = new FileStream(sfd.FileName, FileMode.Create))
-                    {
-                        Document doc = new Document(PageSize.A4.Rotate(), 20, 20, 20, 20);
-                        PdfWriter.GetInstance(doc, fs);
-                        doc.Open();
-
-                        BaseFont bf = BaseFont.CreateFont(@"C:\Windows\Fonts\arial.ttf", BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
-                        iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 14, iTextSharp.text.Font.BOLD);
-                        iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.BOLD);
-                        iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9);
-
-                        Paragraph title = new Paragraph("BÁO CÁO NHẬP XUẤT KHO", titleFont);
-                        title.Alignment = Element.ALIGN_CENTER;
-                        title.SpacingAfter = 10f;
-                        doc.Add(title);
-
-                        Paragraph period = new Paragraph($"Từ {dtpTuNgay.Value:dd/MM/yyyy} đến {dtpDenNgay.Value:dd/MM/yyyy}", cellFont);
-                        period.Alignment = Element.ALIGN_CENTER;
-                        period.SpacingAfter = 15f;
-                        doc.Add(period);
-
-                        PdfPTable table = new PdfPTable(dgvData.Columns.Count);
-                        table.WidthPercentage = 100;
-                        foreach (DataGridViewColumn col in dgvData.Columns)
-                        {
-                            PdfPCell cell = new PdfPCell(new Phrase(col.HeaderText, headerFont));
-                            cell.BackgroundColor = new BaseColor(25, 118, 210);
-                            cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                            cell.Padding = 5;
-                            table.AddCell(cell);
-                        }
-                        foreach (DataGridViewRow row in dgvData.Rows)
-                        {
-                            foreach (DataGridViewCell cell in row.Cells)
-                            {
-                                table.AddCell(new PdfPCell(new Phrase(cell.Value?.ToString() ?? "", cellFont)) { Padding = 5 });
-                            }
-                        }
-                        doc.Add(table);
-                        doc.Close();
-                    }
-                    AppLogger.GhiNhatKy("Xuất PDF", "Báo cáo", sfd.FileName, "THANH_CONG", 0);
-                    MessageHelper.ShowSuccess("Xuất PDF thành công!");
-                }
+                AppLogger.Do("Xuất " + boXuat.DinhDang, "Báo cáo", tep, () => boXuat.Xuat(TaoBangBaoCao(), tep));
+                MessageHelper.ShowSuccess("Xuất " + boXuat.DinhDang + " thành công!");
             }
-            catch (Exception ex) { MessageHelper.ShowError("Lỗi xuất PDF: " + ex.Message); }
+            catch (Exception ex) { MessageHelper.ShowError("Lỗi xuất " + boXuat.DinhDang + ": " + ex.Message); }
+        }
+
+        private void btnXuatPDF_Click(object sender, EventArgs e)
+        {
+            string tep = ChonTepLuu("PDF", ".pdf", "BaoCao");
+            if (tep != null) XuatBang(new PdfReportRenderer(), tep);
+        }
+
+        private void btnCrystal_Click(object sender, EventArgs e)
+        {
+            if (!CrystalReportBridge.SanSang() || !CrystalReportBridge.CoMau())
+            {
+                MessageHelper.ShowWarning("Cần SAP Crystal Reports runtime và mẫu Reports/Crystal/template.rpt. Xem hướng dẫn trong docs/CrystalReports.md.");
+                return;
+            }
+            if (dgvData.Columns.Count != 4 || dgvData.Columns[0].Name != "colThang")
+            {
+                MessageHelper.ShowWarning("Bấm Xem để nạp báo cáo nhập xuất theo tháng trước khi xuất Crystal.");
+                return;
+            }
+            string tep = ChonTepLuu("PDF", ".pdf", "Crystal");
+            if (tep == null) return;
+            string loi = CrystalReportBridge.Xuat(TaoBangBaoCao(), tep);
+            if (loi == null)
+            {
+                AppLogger.GhiNhatKy("Xuất Crystal", "Báo cáo", tep, "THANH_CONG", 0);
+                MessageHelper.ShowSuccess("Đã xuất báo cáo bằng Crystal Reports!");
+            }
+            else
+                MessageHelper.ShowError(loi);
         }
     }
 }

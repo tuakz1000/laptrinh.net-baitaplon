@@ -9,8 +9,13 @@ namespace baitaplon.BUS
     /// <summary>
     /// Lớp xử lý nghiệp vụ cho Phiếu nhập kho
     /// </summary>
-    public class PhieuNhapBUS
+    public class PhieuNhapBUS : IPhieuChungTuBUS
     {
+        // ===== IPhieuChungTuBUS: dùng chung với PhieuXuatBUS (OOP - Đa hình) =====
+        public IPhieuChungTu GetPhieu(int maPhieu) { return GetById(maPhieu); }
+        public void XacNhanPhieu(int maPhieu) { XacNhanPhieuNhap(maPhieu); }
+        public void HuyPhieu(int maPhieu) { HuyPhieuNhap(maPhieu); }
+
         private readonly PhieuNhapDAL _phieuNhapDAL;
 
         public PhieuNhapBUS()
@@ -41,6 +46,9 @@ namespace baitaplon.BUS
             if (pn != null)
             {
                 pn.ChiTietPhieuNhaps = _phieuNhapDAL.GetChiTiet(maPhieuNhap);
+                // Kết tập: phiếu nhập chứa nhà cung cấp
+                if (pn.MaNCC.HasValue)
+                    pn.NhaCungCap = new NhaCungCap { MaNCC = pn.MaNCC.Value, TenNCC = pn.TenNCC };
             }
             return pn;
         }

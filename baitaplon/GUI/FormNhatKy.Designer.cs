@@ -25,6 +25,9 @@
             this.btnLoc = new System.Windows.Forms.Button();
             this.btnXuatExcel = new System.Windows.Forms.Button();
             this.lblTongQuan = new System.Windows.Forms.Label();
+            this.cmbNguoiDung = new System.Windows.Forms.ComboBox();
+            this.chkLichSuDangNhap = new System.Windows.Forms.CheckBox();
+            this.btnDocLogFile = new System.Windows.Forms.Button();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.dgvNhatKy = new System.Windows.Forms.DataGridView();
             this.pnlPerf = new System.Windows.Forms.Panel();
@@ -44,6 +47,9 @@
             //
             this.pnlTop.BackColor = System.Drawing.Color.White;
             this.pnlTop.Controls.Add(this.lblTongQuan);
+            this.pnlTop.Controls.Add(this.cmbNguoiDung);
+            this.pnlTop.Controls.Add(this.chkLichSuDangNhap);
+            this.pnlTop.Controls.Add(this.btnDocLogFile);
             this.pnlTop.Controls.Add(this.btnXuatExcel);
             this.pnlTop.Controls.Add(this.btnLoc);
             this.pnlTop.Controls.Add(this.txtTimKiem);
@@ -53,7 +59,7 @@
             this.pnlTop.Controls.Add(this.lblTu);
             this.pnlTop.Controls.Add(this.lblTitle);
             this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTop.Size = new System.Drawing.Size(1000, 90);
+            this.pnlTop.Size = new System.Drawing.Size(1000, 118);
             // lblTitle
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblTitle.Location = new System.Drawing.Point(15, 8);
@@ -99,10 +105,33 @@
             this.btnXuatExcel.Size = new System.Drawing.Size(120, 30);
             this.btnXuatExcel.Text = "📥 Xuất Excel";
             this.btnXuatExcel.Click += new System.EventHandler(this.btnXuatExcel_Click);
+            // cmbNguoiDung
+            this.cmbNguoiDung.Name = "cmbNguoiDung";
+            this.cmbNguoiDung.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbNguoiDung.DisplayMember = "TenDangNhap";
+            this.cmbNguoiDung.AccessibleName = "Lọc theo tài khoản";
+            this.cmbNguoiDung.Location = new System.Drawing.Point(15, 68);
+            this.cmbNguoiDung.Size = new System.Drawing.Size(210, 23);
+            // chkLichSuDangNhap
+            this.chkLichSuDangNhap.Name = "chkLichSuDangNhap";
+            this.chkLichSuDangNhap.AutoSize = true;
+            this.chkLichSuDangNhap.Location = new System.Drawing.Point(240, 69);
+            this.chkLichSuDangNhap.Text = "Chỉ xem lịch sử đăng nhập";
+            // btnDocLogFile
+            this.btnDocLogFile.Name = "btnDocLogFile";
+            this.btnDocLogFile.BackColor = System.Drawing.Color.FromArgb(108, 117, 125);
+            this.btnDocLogFile.FlatAppearance.BorderSize = 0;
+            this.btnDocLogFile.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDocLogFile.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnDocLogFile.ForeColor = System.Drawing.Color.White;
+            this.btnDocLogFile.Location = new System.Drawing.Point(430, 64);
+            this.btnDocLogFile.Size = new System.Drawing.Size(160, 30);
+            this.btnDocLogFile.Text = "📄 Đọc log file";
+            this.btnDocLogFile.Click += new System.EventHandler(this.btnDocLogFile_Click);
             // lblTongQuan
             this.lblTongQuan.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblTongQuan.ForeColor = System.Drawing.Color.FromArgb(108, 117, 125);
-            this.lblTongQuan.Location = new System.Drawing.Point(15, 68);
+            this.lblTongQuan.Location = new System.Drawing.Point(15, 96);
             this.lblTongQuan.Size = new System.Drawing.Size(960, 18);
             this.lblTongQuan.Text = "Tổng thao tác: 0";
             //
@@ -111,13 +140,14 @@
             this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitContainer1.Location = new System.Drawing.Point(15, 105);
             this.splitContainer1.Size = new System.Drawing.Size(970, 530);
-            this.splitContainer1.SplitterDistance = 340;
             this.splitContainer1.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            this.splitContainer1.SplitterDistance = 340;
             this.splitContainer1.Panel1.Controls.Add(this.dgvNhatKy);
             this.splitContainer1.Panel2.Controls.Add(this.dgvHieuSuat);
             this.splitContainer1.Panel2.Controls.Add(this.pnlPerf);
             //
             // dgvNhatKy
+            this.dgvNhatKy.Name = "dgvNhatKy";
             //
             this.dgvNhatKy.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvNhatKy.AllowUserToAddRows = false;
@@ -157,6 +187,7 @@
             this.lblPerf.Text = "⚡ Thống kê hiệu năng theo thao tác";
             //
             // dgvHieuSuat
+            this.dgvHieuSuat.Name = "dgvHieuSuat";
             //
             this.dgvHieuSuat.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvHieuSuat.AllowUserToAddRows = false;
@@ -222,5 +253,8 @@
         private System.Windows.Forms.Panel pnlPerf;
         private System.Windows.Forms.Label lblPerf;
         private System.Windows.Forms.DataGridView dgvHieuSuat;
+        private System.Windows.Forms.ComboBox cmbNguoiDung;
+        private System.Windows.Forms.CheckBox chkLichSuDangNhap;
+        private System.Windows.Forms.Button btnDocLogFile;
     }
 }

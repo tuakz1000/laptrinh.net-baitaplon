@@ -460,6 +460,12 @@ namespace baitaplon.DAL
             if (row.Table.Columns.Contains("TenDVT") && row["TenDVT"] != DBNull.Value)
                 sp.TenDVT = row["TenDVT"].ToString();
 
+            // Kết tập: gắn Danh mục / Đơn vị tính vào sản phẩm
+            if (!string.IsNullOrEmpty(sp.TenDanhMuc))
+                sp.DanhMuc = new DanhMuc { MaDanhMuc = sp.MaDanhMuc ?? 0, TenDanhMuc = sp.TenDanhMuc };
+            if (!string.IsNullOrEmpty(sp.TenDVT))
+                sp.DonViTinh = new DonViTinh { MaDVT = sp.MaDVT ?? 0, TenDVT = sp.TenDVT };
+
             return sp;
         }
     }

@@ -9,7 +9,7 @@ namespace baitaplon.BUS
     /// Lớp xử lý nghiệp vụ cho Tài khoản
     /// Quản lý đăng nhập, phân quyền, và các thao tác CRUD tài khoản
     /// </summary>
-    public class TaiKhoanBUS
+    public class TaiKhoanBUS : IAuthService
     {
         private readonly TaiKhoanDAL _taiKhoanDAL;
 
@@ -55,22 +55,31 @@ namespace baitaplon.BUS
             if (string.IsNullOrWhiteSpace(matKhau))
                 throw new Exception("Vui lòng nhập mật khẩu.");
 
-            TaiKhoan tk = _taiKhoanDAL.GetByTenDangNhap(tenDangNhap);
-
-            if (tk == null)
-                return null;
-
-            if (tk.TrangThai == 0)
-                throw new Exception("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
-
-            if (!BCrypt.Net.BCrypt.Verify(matKhau, tk.MatKhau))
-                return null;
-
-            // Đăng nhập thành công - lưu thông tin người dùng hiện tại
-            CurrentUser = tk;
-            CurrentPermissions = GetQuyenByVaiTro(tk.MaVaiTro);
-
-            return tk;
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            TaiKhoan tk = null;
+            string ketQua = "THAT_BAI";
+            string chiTiet = "Sai tên đăng nhập hoặc mật khẩu";
+            try
+            {
+                tk = _taiKhoanDAL.GetByTenDangNhap(tenDangNhap);
+                if (tk == null) return null;
+                if (tk.TrangThai == 0)
+                {
+                    chiTiet = "Tài khoản bị khóa";
+                    throw new InvalidOperationException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+                }
+                if (!BCrypt.Net.BCrypt.Verify(matKhau, tk.MatKhau)) return null;
+                CurrentPermissions = GetQuyenByVaiTro(tk.MaVaiTro);
+                CurrentUser = tk;
+                ketQua = "THANH_CONG";
+                chiTiet = "Đăng nhập thành công";
+                return tk;
+            }
+            finally
+            {
+                baitaplon.Helpers.AppLogger.GhiNhatKyThuocVe(tk?.MaTK, tk?.TenDangNhap ?? tenDangNhap,
+                    "Đăng nhập", "Hệ thống", chiTiet, ketQua, (int)timer.ElapsedMilliseconds);
+            }
         }
 
         /// <summary>
